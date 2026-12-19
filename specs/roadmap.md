@@ -7,13 +7,13 @@ own git branch. Before coding a feature, create its `plan.md`, `requirements.md`
 and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
 
 ## Phase 1 — App shell and Home
-- [ ] Remove the Expo template example code with `npm run reset-project`.
-- [ ] Add the Home, Menu, and My Bookings tabs.
-- [ ] Build the Home screen with restaurant name, photo, opening hours, and
+- [x] Remove the Expo template example code with `npm run reset-project`.
+- [x] Add the Home, Menu, and My Bookings tabs.
+- [x] Build the Home screen with restaurant name, photo, opening hours, and
       “Book a table” and “View menu” buttons, following the wireframe.
-- [ ] Use high-contrast styling, readable text, and buttons at least 56 pixels
+- [x] Use high-contrast styling, readable text, and buttons at least 56 pixels
       high.
-- [ ] Check that the tabs and both Home buttons open the expected screens.
+- [x] Check that the tabs and both Home buttons open the expected screens.
 
 ## Phase 2 — Menu list
 - [ ] Add bundled mock `MenuItem` data and local photos.

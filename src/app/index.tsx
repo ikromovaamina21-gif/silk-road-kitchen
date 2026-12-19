@@ -1,98 +1,131 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+const backgroundColor = '#FFF8F0';
+const primaryColor = '#B5452B';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}>
+      <Text style={styles.eyebrow}>WELCOME TO</Text>
+      <Text style={styles.title}>Silk Road Kitchen</Text>
+      <Text style={styles.intro}>A warm table and the flavors of the Silk Road.</Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <Image
+        source={require('../../assets/images/restaurant-placeholder.png')}
+        style={styles.photo}
+        contentFit="cover"
+        accessibilityLabel="Illustration of a cozy restaurant dining room"
+      />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <View style={styles.hoursCard}>
+        <Text style={styles.hoursLabel}>RESTAURANT HOURS</Text>
+        <Text style={styles.hours}>{'Open daily 11:00\u201323:00'}</Text>
+      </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <View style={styles.actions}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/book')}
+          style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+          <Text style={styles.primaryButtonText}>Book a table</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/menu')}
+          style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}>
+          <Text style={styles.secondaryButtonText}>View menu</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  screen: { flex: 1, backgroundColor },
+  content: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 36,
+    paddingBottom: 32,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
+  eyebrow: {
+    color: primaryColor,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 2,
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
+  title: {
+    color: '#38271E',
+    fontSize: 32,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginTop: 8,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  intro: {
+    color: '#5D493B',
+    fontSize: 17,
+    lineHeight: 24,
+    textAlign: 'center',
+    marginTop: 10,
+    marginBottom: 22,
   },
+  photo: {
+    width: '100%',
+    height: 220,
+    borderRadius: 20,
+    backgroundColor: '#DDB98A',
+  },
+  hoursCard: {
+    backgroundColor: '#F3E5D5',
+    borderRadius: 16,
+    paddingVertical: 18,
+    paddingHorizontal: 20,
+    marginTop: 20,
+  },
+  hoursLabel: {
+    color: '#704A35',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  hours: {
+    color: '#38271E',
+    fontSize: 19,
+    fontWeight: '700',
+    marginTop: 6,
+  },
+  actions: { alignSelf: 'stretch', gap: 12, marginTop: 22 },
+  primaryButton: {
+    width: '100%',
+    minHeight: 60,
+    backgroundColor: primaryColor,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  primaryButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+  secondaryButton: {
+    width: '100%',
+    minHeight: 60,
+    backgroundColor,
+    borderWidth: 2,
+    borderColor: primaryColor,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  secondaryButtonText: { color: primaryColor, fontSize: 18, fontWeight: '700' },
+  pressed: { opacity: 0.82 },
 });
