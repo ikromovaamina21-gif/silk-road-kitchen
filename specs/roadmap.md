@@ -32,12 +32,12 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
 - [x] Check required fields, valid dates and times, and positive party size.
 
 ## Phase 5 — Availability and retry
-- [ ] Add bundled mock table data following the `Table` class.
-- [ ] Find a free table with enough seats for the party at the selected date
+- [x] Add bundled mock table data following the `Table` class.
+- [x] Find a free table with enough seats for the party at the selected date
       and time.
-- [ ] Show an unavailable result when no table matches and let the guest return
+- [x] Show an unavailable result when no table matches and let the guest return
       to choose another time.
-- [ ] Check both available and full time slots and the party-size/table-capacity
+- [x] Check both available and full time slots and the party-size/table-capacity
       rule.
 
 ## Phase 6 — Optional pre-order

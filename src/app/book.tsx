@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, Pressable, View } from 'react-native';
+import { BookingService } from '../services/booking-service';
+import type { Table } from '../models/table';
 
 const backgroundColor = '#FFF8F0';
 const primaryColor = '#B5452B';
@@ -30,10 +32,25 @@ export default function BookTableScreen() {
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [attemptedContinue, setAttemptedContinue] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [availabilityChecked, setAvailabilityChecked] = useState(false);
+  const [selectedTable, setSelectedTable] = useState<Table | null>(null);
 
   const validName = name.trim().length > 0;
   const validPhone = /^\+998\d{9}$/.test(phone.replace(/\s/g, ''));
   const formIsValid = Boolean(selectedDate && selectedTime && validName && validPhone);
+  const checkAvailability = (time: string) => {
+    if (!selectedDate) return;
+    const table = BookingService.findFreeTable(selectedDate, time, guestCount) ?? null;
+    setAvailabilityChecked(true);
+    setSelectedTable(table);
+    setAccepted(Boolean(table));
+  };
+  const suggestedTimes = selectedDate && selectedTime
+    ? times
+        .filter((time) => time !== selectedTime && BookingService.findFreeTable(selectedDate, time, guestCount))
+        .sort((first, second) => Math.abs(times.indexOf(first) - times.indexOf(selectedTime)) - Math.abs(times.indexOf(second) - times.indexOf(selectedTime)))
+        .slice(0, 3)
+    : [];
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -49,7 +66,7 @@ export default function BookTableScreen() {
               key={date.value}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              onPress={() => { setSelectedDate(date.value); setAccepted(false); }}
+              onPress={() => { setSelectedDate(date.value); setAccepted(false); setAvailabilityChecked(false); }}
               style={[styles.dateButton, selected && styles.selectedButton]}>
               <Text style={[styles.choiceText, selected && styles.selectedText]}>{date.label}</Text>
             </Pressable>
@@ -67,7 +84,7 @@ export default function BookTableScreen() {
               key={time}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              onPress={() => { setSelectedTime(time); setAccepted(false); }}
+              onPress={() => { setSelectedTime(time); setAccepted(false); setAvailabilityChecked(false); }}
               style={[styles.timeButton, selected && styles.selectedButton]}>
               <Text style={[styles.choiceText, selected && styles.selectedText]}>{time}</Text>
             </Pressable>
@@ -83,7 +100,7 @@ export default function BookTableScreen() {
           accessibilityLabel="Remove one guest"
           accessibilityState={{ disabled: guestCount <= 1 }}
           disabled={guestCount <= 1}
-          onPress={() => setGuestCount((count) => Math.max(1, count - 1))}
+          onPress={() => { setGuestCount((count) => Math.max(1, count - 1)); setAccepted(false); setAvailabilityChecked(false); }}
           style={[styles.stepButton, guestCount <= 1 && styles.disabledStep]}>
           <Text style={styles.stepText}>−</Text>
         </Pressable>
@@ -93,7 +110,7 @@ export default function BookTableScreen() {
           accessibilityLabel="Add one guest"
           accessibilityState={{ disabled: guestCount >= 10 }}
           disabled={guestCount >= 10}
-          onPress={() => setGuestCount((count) => Math.min(10, count + 1))}
+          onPress={() => { setGuestCount((count) => Math.min(10, count + 1)); setAccepted(false); setAvailabilityChecked(false); }}
           style={[styles.stepButton, guestCount >= 10 && styles.disabledStep]}>
           <Text style={styles.stepText}>+</Text>
         </Pressable>
@@ -103,7 +120,7 @@ export default function BookTableScreen() {
       <TextInput
         accessibilityLabel="Guest name"
         value={name}
-        onChangeText={(value) => { setName(value); setAccepted(false); }}
+        onChangeText={(value) => { setName(value); setAccepted(false); setAvailabilityChecked(false); }}
         onBlur={() => setNameTouched(true)}
         placeholder="Your full name"
         placeholderTextColor="#806B5C"
@@ -116,7 +133,7 @@ export default function BookTableScreen() {
       <TextInput
         accessibilityLabel="Phone number"
         value={phone}
-        onChangeText={(value) => { setPhone(value); setAccepted(false); }}
+        onChangeText={(value) => { setPhone(value); setAccepted(false); setAvailabilityChecked(false); }}
         onBlur={() => setPhoneTouched(true)}
         placeholder="+998 90 123 4567"
         placeholderTextColor="#806B5C"
@@ -127,16 +144,39 @@ export default function BookTableScreen() {
 
       <Pressable
         accessibilityRole="button"
-        onPress={() => { setAttemptedContinue(true); setAccepted(formIsValid); }}
+        onPress={() => { setAttemptedContinue(true); if (formIsValid && selectedTime) checkAvailability(selectedTime); }}
         style={({ pressed }) => [styles.continueButton, pressed && styles.pressed]}>
         <Text style={styles.continueText}>Continue</Text>
       </Pressable>
-      {accepted && (
+      {availabilityChecked && !selectedTable && (
         <View accessibilityRole="summary" style={styles.confirmation}>
-          <Text style={styles.confirmationTitle}>Booking details confirmed</Text>
+          <Text style={styles.unavailableTitle}>No table available</Text>
+          <Text style={styles.confirmationText}>Sorry, no table for {guestCount} guests at {selectedTime}.</Text>
+          {suggestedTimes.length > 0 && <Text style={styles.confirmationText}>Try one of these nearby times:</Text>}
+          {suggestedTimes.map((time) => (
+            <Pressable
+              key={time}
+              accessibilityRole="button"
+              onPress={() => { setSelectedTime(time); checkAvailability(time); }}
+              style={({ pressed }) => [styles.resultButton, pressed && styles.pressed]}>
+              <Text style={styles.resultButtonText}>{time}</Text>
+            </Pressable>
+          ))}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => { setAvailabilityChecked(false); setSelectedTable(null); }}
+            style={({ pressed }) => [styles.resultButton, styles.secondaryResultButton, pressed && styles.pressed]}>
+            <Text style={styles.secondaryResultText}>Choose another time</Text>
+          </Pressable>
+        </View>
+      )}
+      {accepted && selectedTable && (
+        <View accessibilityRole="summary" style={styles.confirmation}>
+          <Text style={styles.confirmationTitle}>A table is available</Text>
           <Text style={styles.confirmationText}>Date: {dates.find((date) => date.value === selectedDate)?.label}</Text>
           <Text style={styles.confirmationText}>Time: {selectedTime}</Text>
           <Text style={styles.confirmationText}>Guests: {guestCount}</Text>
+          <Text style={styles.confirmationText}>Table: {selectedTable.number} ({selectedTable.seats} seats)</Text>
           <Text style={styles.confirmationText}>Name: {name.trim()}</Text>
           <Text style={styles.confirmationText}>Phone: {phone}</Text>
         </View>
@@ -170,5 +210,10 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.82 },
   confirmation: { backgroundColor: '#F3E5D5', borderRadius: 14, padding: 16, marginTop: 16, gap: 5 },
   confirmationTitle: { color: '#24613C', fontSize: 18, fontWeight: '700', marginBottom: 4 },
+  unavailableTitle: { color: '#9E2F20', fontSize: 18, fontWeight: '700', marginBottom: 4 },
   confirmationText: { color: '#38271E', fontSize: 16, lineHeight: 22 },
+  resultButton: { minHeight: 56, backgroundColor: primaryColor, borderRadius: 12, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, marginTop: 8 },
+  resultButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+  secondaryResultButton: { backgroundColor: '#F3E5D5', borderWidth: 2, borderColor: primaryColor, marginTop: 14 },
+  secondaryResultText: { color: primaryColor, fontSize: 18, fontWeight: '700' },
 });
