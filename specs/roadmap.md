@@ -22,9 +22,9 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
       follows the menu wireframe.
 
 ## Phase 3 — Dish details
-- [ ] Open a dish details screen from a menu item.
-- [ ] Show its photo, name, description when present, and price in UZS.
-- [ ] Check that guests can return to the menu.
+- [x] Open a dish details screen from a menu item.
+- [x] Show its photo, name, description when present, and price in UZS.
+- [x] Check that guests can return to the menu.
 
 ## Phase 4 — Booking form
 - [ ] Build the booking form for date, time, party size, guest name, and phone.
