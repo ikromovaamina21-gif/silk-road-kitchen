@@ -39,6 +39,21 @@ export async function saveBooking(booking: SavedBooking): Promise<void> {
   await AsyncStorage.setItem(storageKey, JSON.stringify([...bookings, booking]));
 }
 
+export async function updateBookingStatus(
+  confirmationNumber: string,
+  status: SavedBooking['status'],
+): Promise<SavedBooking | undefined> {
+  const bookings = await getSavedBookings();
+  const booking = bookings.find((item) => item.confirmationNumber === confirmationNumber);
+  if (!booking) return undefined;
+
+  const updatedBooking = { ...booking, status };
+  await AsyncStorage.setItem(storageKey, JSON.stringify(
+    bookings.map((item) => item.confirmationNumber === confirmationNumber ? updatedBooking : item),
+  ));
+  return updatedBooking;
+}
+
 export async function getSavedBooking(confirmationNumber: string): Promise<SavedBooking | undefined> {
   const bookings = await getSavedBookings();
   return bookings.find((booking) => booking.confirmationNumber === confirmationNumber);

@@ -66,9 +66,9 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
 - [x] Check the empty state and a saved booking with and without a pre-order.
 
 ## Phase 9 — Booking details and cancellation
-- [ ] Open a booking from My Bookings to see its details.
-- [ ] Let the guest cancel a booking and update its local status.
-- [ ] Check that a cancelled booking is shown as cancelled and is no longer
+- [x] Open a booking from My Bookings to see its details.
+- [x] Let the guest cancel a booking and update its local status.
+- [x] Check that a cancelled booking is shown as cancelled and is no longer
       treated as an active booking for availability.
 
 ## Future work

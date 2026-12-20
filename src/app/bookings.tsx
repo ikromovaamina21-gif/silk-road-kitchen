@@ -79,6 +79,7 @@ export default function BookingsScreen() {
           {bookings.map((booking) => (
             <View key={booking.id} style={styles.card}>
               <Text style={styles.confirmation}>Confirmation: {booking.confirmationNumber}</Text>
+              <Text style={styles.detail}>Status: {booking.status === 'cancelled' ? 'Cancelled' : 'Confirmed'}</Text>
               <Text style={styles.detail}>Date: {formatDate(booking.date)}</Text>
               <Text style={styles.detail}>Time: {booking.time}</Text>
               <Text style={styles.detail}>Guests: {booking.guests}</Text>
@@ -87,6 +88,12 @@ export default function BookingsScreen() {
                   ? `Pre-order: ${formatPrice(booking.total)}`
                   : 'No pre-order'}
               </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/booking-details', params: { confirmationNumber: booking.confirmationNumber } })}
+                style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+                <Text style={styles.buttonText}>See details</Text>
+              </Pressable>
             </View>
           ))}
         </View>
