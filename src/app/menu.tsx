@@ -1,11 +1,14 @@
 import { Image } from 'expo-image';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatPrice, menuCategories, menuItems } from '@/data/menu-items';
 
 const backgroundColor = '#FFF8F0';
 const primaryColor = '#B5452B';
 
 export default function MenuScreen() {
+  const router = useRouter();
+
   return (
     <ScrollView
       style={styles.screen}
@@ -20,7 +23,14 @@ export default function MenuScreen() {
           {menuItems
             .filter((item) => item.category === category)
             .map((item) => (
-              <View key={item.id} style={styles.itemCard}>
+              <Pressable
+                key={item.id}
+                style={styles.itemCard}
+                accessibilityRole="button"
+                accessibilityLabel={`View ${item.name} details`}
+                onPress={() =>
+                  router.push({ pathname: '/dish/[id]', params: { id: item.id } })
+                }>
                 <Image
                   source={item.image}
                   style={styles.photo}
@@ -32,7 +42,7 @@ export default function MenuScreen() {
                   <Text style={styles.itemDescription}>{item.description}</Text>
                   <Text style={styles.itemPrice}>{formatPrice(item.price)}</Text>
                 </View>
-              </View>
+              </Pressable>
             ))}
         </View>
       ))}
