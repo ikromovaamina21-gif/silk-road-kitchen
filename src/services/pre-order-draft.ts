@@ -2,7 +2,7 @@ export type PreOrderDraft = {
   included: boolean;
   total: number;
   itemCount: number;
-  items: { name: string; quantity: number }[];
+  items: { menuItemId: string; name: string; quantity: number; price: number }[];
   kitchenStartTime?: string;
   date: string;
   time: string;

@@ -49,14 +49,14 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
       cutoff is enforced.
 
 ## Phase 7 — Confirmation and local saving
-- [ ] Create a confirmed `Booking` with its selected table and optional
+- [x] Create a confirmed `Booking` with its selected table and optional
       pre-order.
-- [ ] Generate and show a confirmation number.
-- [ ] Save the booking and its optional order items on the device with
+- [x] Generate and show a confirmation number.
+- [x] Save the booking and its optional order items on the device with
       AsyncStorage.
-- [ ] Make clear that the confirmation is stored on this device; it is not sent
+- [x] Make clear that the confirmation is stored on this device; it is not sent
       to the restaurant.
-- [ ] Check that the confirmation appears after saving and remains after
+- [x] Check that the confirmation appears after saving and remains after
       restarting the app.
 
 ## Phase 8 — My Bookings

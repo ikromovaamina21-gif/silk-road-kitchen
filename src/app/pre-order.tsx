@@ -38,7 +38,7 @@ export default function PreOrderScreen() {
   const continueWithOrder = () => {
     savePreOrderDraft({
       included: true, total: preOrder.total(), itemCount: orderItems.length,
-      items: orderItems.map((item) => ({ name: item.menuItem.name, quantity: item.quantity })),
+      items: orderItems.map((item) => ({ menuItemId: item.menuItem.id, name: item.menuItem.name, quantity: item.quantity, price: item.menuItem.price })),
       kitchenStartTime: preOrder.kitchenStartTime(),
       date: params.date, time: params.time, guests: Number(params.guests),
       name: params.name, phone: params.phone, table: Number(params.table), seats: Number(params.seats),

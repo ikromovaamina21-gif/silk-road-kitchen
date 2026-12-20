@@ -81,6 +81,7 @@ export default function RootLayout() {
       />
       <Tabs.Screen name="book" options={{ href: null }} />
       <Tabs.Screen name="pre-order" options={{ href: null }} />
+      <Tabs.Screen name="confirmation" options={{ href: null }} />
       <Tabs.Screen name="dish/[id]" options={{ href: null }} />
     </Tabs>
   );

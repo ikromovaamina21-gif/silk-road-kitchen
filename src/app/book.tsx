@@ -6,6 +6,9 @@ import { formatPrice } from '../data/menu-items';
 import { takePreOrderDraft, type PreOrderDraft } from '../services/pre-order-draft';
 import { BookingService } from '../services/booking-service';
 import { Table } from '../models/table';
+import { getSavedBookings, saveBooking, type SavedBooking } from '../services/booking-storage';
+import { Kitchen } from '../services/kitchen';
+import { Booking } from '../models/booking';
 
 const backgroundColor = '#FFF8F0';
 const primaryColor = '#B5452B';
@@ -39,8 +42,15 @@ export default function BookTableScreen() {
   const [availabilityChecked, setAvailabilityChecked] = useState(false);
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
   const [preOrderDraft, setPreOrderDraft] = useState<PreOrderDraft | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [availabilityReady, setAvailabilityReady] = useState(false);
 
   useFocusEffect(useCallback(() => {
+    let active = true;
+    void BookingService.loadSavedBookings()
+      .catch(() => undefined)
+      .finally(() => { if (active) setAvailabilityReady(true); });
     const draft = takePreOrderDraft();
     if (draft) {
       setPreOrderDraft(draft);
@@ -53,6 +63,7 @@ export default function BookTableScreen() {
       setAvailabilityChecked(true);
       setAccepted(true);
     }
+    return () => { active = false; };
   }, []));
 
   const validName = name.trim().length > 0;
@@ -83,6 +94,63 @@ export default function BookTableScreen() {
         .sort((first, second) => Math.abs(times.indexOf(first) - times.indexOf(selectedTime)) - Math.abs(times.indexOf(second) - times.indexOf(selectedTime)))
         .slice(0, 3)
     : [];
+
+  const confirmBooking = async () => {
+    if (!selectedDate || !selectedTime || !selectedTable || !name.trim() || !phone.trim() || saving) return;
+    setSaving(true);
+    setSaveError(false);
+    try {
+      await BookingService.loadSavedBookings();
+      if (!selectedTable.isFree(selectedDate, selectedTime)) {
+        setAccepted(false);
+        setAvailabilityChecked(true);
+        setSelectedTable(null);
+        return;
+      }
+      const existing = await getSavedBookings();
+      let confirmationNumber = '';
+      do {
+        confirmationNumber = `SRK-${1000 + Math.floor(Math.random() * 9000)}`;
+      } while (existing.some((booking) => booking.confirmationNumber === confirmationNumber));
+      const includedOrder = preOrderDraft?.included ? preOrderDraft : null;
+      const confirmedBooking = new Booking(
+        `booking-${Date.now()}`,
+        selectedDate,
+        selectedTime,
+        selectedTable.id,
+        'confirmed',
+        {
+          numberOfGuests: guestCount,
+          confirmationNumber,
+          customerName: name.trim(),
+          customerPhone: phone.trim(),
+          preOrderId: includedOrder ? `pre-order-${Date.now()}` : undefined,
+        },
+      );
+      const booking: SavedBooking = {
+        id: confirmedBooking.id,
+        confirmationNumber: confirmedBooking.details.confirmationNumber!,
+        status: confirmedBooking.status as 'confirmed',
+        date: confirmedBooking.date,
+        time: confirmedBooking.time,
+        guests: confirmedBooking.details.numberOfGuests!,
+        tableNumber: selectedTable.number,
+        customerName: confirmedBooking.details.customerName!,
+        customerPhone: confirmedBooking.details.customerPhone!,
+        preOrderItems: includedOrder?.items ?? [],
+        total: includedOrder?.total ?? 0,
+        kitchenStartTime: includedOrder?.kitchenStartTime ?? null,
+        createdAt: new Date().toISOString(),
+      };
+      await saveBooking(booking);
+      if (includedOrder) Kitchen.notify({ items: includedOrder.items });
+      router.replace({ pathname: '/confirmation', params: { confirmationNumber } });
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -176,9 +244,10 @@ export default function BookTableScreen() {
 
       <Pressable
         accessibilityRole="button"
+        disabled={!availabilityReady}
         onPress={() => { setAttemptedContinue(true); if (formIsValid && selectedTime) checkAvailability(selectedTime); }}
-        style={({ pressed }) => [styles.continueButton, pressed && styles.pressed]}>
-        <Text style={styles.continueText}>Continue</Text>
+        style={({ pressed }) => [styles.continueButton, !availabilityReady && styles.disabledButton, pressed && styles.pressed]}>
+        <Text style={styles.continueText}>{availabilityReady ? 'Continue' : 'Loading availability…'}</Text>
       </Pressable>
       {availabilityChecked && !selectedTable && (
         <View accessibilityRole="summary" style={styles.confirmation}>
@@ -223,6 +292,15 @@ export default function BookTableScreen() {
               ) : <Text style={styles.confirmationText}>No pre-order</Text>}
             </View>
           )}
+          <Text style={styles.deviceNote}>Your confirmation is saved on this device. It is not sent to the restaurant.</Text>
+          {saveError && <Text accessibilityRole="alert" style={styles.error}>Could not save your booking. Please try again.</Text>}
+          <Pressable
+            accessibilityRole="button"
+            disabled={saving || !availabilityReady}
+            onPress={confirmBooking}
+            style={({ pressed }) => [styles.resultButton, (saving || !availabilityReady) && styles.disabledButton, pressed && styles.pressed]}>
+            <Text style={styles.resultButtonText}>{saving ? 'Saving…' : saveError ? 'Try again' : 'Confirm booking'}</Text>
+          </Pressable>
         </View>
       )}
     </ScrollView>
@@ -261,4 +339,6 @@ const styles = StyleSheet.create({
   resultButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   secondaryResultButton: { backgroundColor: '#F3E5D5', borderWidth: 2, borderColor: primaryColor, marginTop: 14 },
   secondaryResultText: { color: primaryColor, fontSize: 18, fontWeight: '700' },
+  deviceNote: { color: '#5D493B', fontSize: 15, lineHeight: 21, marginTop: 12 },
+  disabledButton: { opacity: 0.65 },
 });
