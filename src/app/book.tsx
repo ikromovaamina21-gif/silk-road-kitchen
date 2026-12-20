@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, Pressable, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
+import { formatPrice } from '../data/menu-items';
+import { takePreOrderDraft, type PreOrderDraft } from '../services/pre-order-draft';
 import { BookingService } from '../services/booking-service';
-import type { Table } from '../models/table';
+import { Table } from '../models/table';
 
 const backgroundColor = '#FFF8F0';
 const primaryColor = '#B5452B';
@@ -34,6 +38,22 @@ export default function BookTableScreen() {
   const [accepted, setAccepted] = useState(false);
   const [availabilityChecked, setAvailabilityChecked] = useState(false);
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
+  const [preOrderDraft, setPreOrderDraft] = useState<PreOrderDraft | null>(null);
+
+  useFocusEffect(useCallback(() => {
+    const draft = takePreOrderDraft();
+    if (draft) {
+      setPreOrderDraft(draft);
+      setSelectedDate(draft.date);
+      setSelectedTime(draft.time);
+      setGuestCount(draft.guests);
+      setName(draft.name);
+      setPhone(draft.phone);
+      setSelectedTable(new Table(`table-${draft.table}`, draft.table, draft.seats));
+      setAvailabilityChecked(true);
+      setAccepted(true);
+    }
+  }, []));
 
   const validName = name.trim().length > 0;
   const validPhone = /^\+998\d{9}$/.test(phone.replace(/\s/g, ''));
@@ -44,6 +64,18 @@ export default function BookTableScreen() {
     setAvailabilityChecked(true);
     setSelectedTable(table);
     setAccepted(Boolean(table));
+    if (table) {
+      setPreOrderDraft(null);
+      router.push({ pathname: '/pre-order', params: {
+        date: selectedDate,
+        time,
+        guests: String(guestCount),
+        table: String(table.number),
+        seats: String(table.seats),
+        name: name.trim(),
+        phone: phone.trim(),
+      } });
+    }
   };
   const suggestedTimes = selectedDate && selectedTime
     ? times
@@ -179,6 +211,18 @@ export default function BookTableScreen() {
           <Text style={styles.confirmationText}>Table: {selectedTable.number} ({selectedTable.seats} seats)</Text>
           <Text style={styles.confirmationText}>Name: {name.trim()}</Text>
           <Text style={styles.confirmationText}>Phone: {phone}</Text>
+          {preOrderDraft && (
+            <View style={styles.preOrderSummary}>
+              <Text style={styles.confirmationTitle}>{preOrderDraft.included ? 'Pre-order added' : 'Continuing without a pre-order'}</Text>
+              {preOrderDraft.included ? (
+                <>
+                  {preOrderDraft.items.map((item) => <Text key={item.name} style={styles.confirmationText}>{item.name} × {item.quantity}</Text>)}
+                  <Text style={styles.confirmationText}>Total: {formatPrice(preOrderDraft.total)}</Text>
+                  {preOrderDraft.kitchenStartTime && <Text style={styles.confirmationText}>The kitchen will start cooking at {preOrderDraft.kitchenStartTime}</Text>}
+                </>
+              ) : <Text style={styles.confirmationText}>No pre-order</Text>}
+            </View>
+          )}
         </View>
       )}
     </ScrollView>
@@ -212,6 +256,7 @@ const styles = StyleSheet.create({
   confirmationTitle: { color: '#24613C', fontSize: 18, fontWeight: '700', marginBottom: 4 },
   unavailableTitle: { color: '#9E2F20', fontSize: 18, fontWeight: '700', marginBottom: 4 },
   confirmationText: { color: '#38271E', fontSize: 16, lineHeight: 22 },
+  preOrderSummary: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#D8C7B7', gap: 5 },
   resultButton: { minHeight: 56, backgroundColor: primaryColor, borderRadius: 12, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, marginTop: 8 },
   resultButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   secondaryResultButton: { backgroundColor: '#F3E5D5', borderWidth: 2, borderColor: primaryColor, marginTop: 14 },
