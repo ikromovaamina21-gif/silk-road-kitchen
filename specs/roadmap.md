@@ -60,10 +60,10 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
       restarting the app.
 
 ## Phase 8 — My Bookings
-- [ ] Load locally saved bookings in the My Bookings tab.
-- [ ] Show booking date, time, party size, confirmation number, and pre-order
+- [x] Load locally saved bookings in the My Bookings tab.
+- [x] Show booking date, time, party size, confirmation number, and pre-order
       details when present.
-- [ ] Check the empty state and a saved booking with and without a pre-order.
+- [x] Check the empty state and a saved booking with and without a pre-order.
 
 ## Phase 9 — Booking details and cancellation
 - [ ] Open a booking from My Bookings to see its details.
