@@ -27,9 +27,9 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
 - [x] Check that guests can return to the menu.
 
 ## Phase 4 — Booking form
-- [ ] Build the booking form for date, time, party size, guest name, and phone.
-- [ ] Provide date and time choices within configured opening hours.
-- [ ] Check required fields, valid dates and times, and positive party size.
+- [x] Build the booking form for date, time, party size, guest name, and phone.
+- [x] Provide date and time choices within configured opening hours.
+- [x] Check required fields, valid dates and times, and positive party size.
 
 ## Phase 5 — Availability and retry
 - [ ] Add bundled mock table data following the `Table` class.
