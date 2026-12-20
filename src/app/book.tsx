@@ -127,6 +127,7 @@ export default function BookTableScreen() {
           preOrderId: includedOrder ? `pre-order-${Date.now()}` : undefined,
         },
       );
+      confirmedBooking.confirm();
       const booking: SavedBooking = {
         id: confirmedBooking.id,
         confirmationNumber: confirmedBooking.details.confirmationNumber!,

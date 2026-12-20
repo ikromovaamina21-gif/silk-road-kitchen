@@ -17,4 +17,12 @@ export class Booking {
     public status: BookingStatus,
     public details: BookingDetails = {},
   ) {}
+
+  confirm(): void {
+    this.status = 'confirmed';
+  }
+
+  cancel(): void {
+    this.status = 'cancelled';
+  }
 }
