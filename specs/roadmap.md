@@ -16,9 +16,9 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
 - [x] Check that the tabs and both Home buttons open the expected screens.
 
 ## Phase 2 — Menu list
-- [ ] Add bundled mock `MenuItem` data and local photos.
-- [ ] Show menu items grouped by category, with photo, name, and price in UZS.
-- [ ] Check that every item has a visible price and category and that the list
+- [x] Add bundled mock `MenuItem` data and local photos.
+- [x] Show menu items grouped by category, with photo, name, and price in UZS.
+- [x] Check that every item has a visible price and category and that the list
       follows the menu wireframe.
 
 ## Phase 3 — Dish details
