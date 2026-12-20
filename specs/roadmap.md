@@ -41,11 +41,11 @@ and `validation.md` under `specs/YYYY-MM-DD-feature-name/` and get approval.
       rule.
 
 ## Phase 6 — Optional pre-order
-- [ ] Let the guest add a pre-order after a table is found, or skip it.
-- [ ] Show menu items with quantity controls and an order total in UZS.
-- [ ] Prevent a pre-order when the booking is less than two hours in the future;
+- [x] Let the guest add a pre-order after a table is found, or skip it.
+- [x] Show menu items with quantity controls and an order total in UZS.
+- [x] Prevent a pre-order when the booking is less than two hours in the future;
       allow the guest to continue without one.
-- [ ] Check that quantities and subtotals update correctly and the two-hour
+- [x] Check that quantities and subtotals update correctly and the two-hour
       cutoff is enforced.
 
 ## Phase 7 — Confirmation and local saving
