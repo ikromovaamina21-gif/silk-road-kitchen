@@ -1,5 +1,174 @@
-import { SimpleScreen } from '@/components/simple-screen';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, Pressable, View } from 'react-native';
+
+const backgroundColor = '#FFF8F0';
+const primaryColor = '#B5452B';
+const today = new Date();
+const dates = Array.from({ length: 31 }, (_, index) => {
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + index);
+  return {
+    value: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
+    label: date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }),
+  };
+});
+const times = Array.from({ length: 22 }, (_, index) => {
+  const minutes = 11 * 60 + index * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+});
+
+function FieldError({ children }: { children: string }) {
+  return <Text style={styles.error}>{children}</Text>;
+}
 
 export default function BookTableScreen() {
-  return <SimpleScreen title="Book a table" message="Booking details will be available here soon." />;
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [guestCount, setGuestCount] = useState(2);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [nameTouched, setNameTouched] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const [attemptedContinue, setAttemptedContinue] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+
+  const validName = name.trim().length > 0;
+  const validPhone = /^\+998\d{9}$/.test(phone.replace(/\s/g, ''));
+  const formIsValid = Boolean(selectedDate && selectedTime && validName && validPhone);
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Text style={styles.title}>Book a table</Text>
+      <Text style={styles.intro}>Choose a date and time, then tell us about your visit.</Text>
+
+      <Text style={styles.label}>Date</Text>
+      <View style={styles.dateList}>
+        {dates.map((date) => {
+          const selected = date.value === selectedDate;
+          return (
+            <Pressable
+              key={date.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => { setSelectedDate(date.value); setAccepted(false); }}
+              style={[styles.dateButton, selected && styles.selectedButton]}>
+              <Text style={[styles.choiceText, selected && styles.selectedText]}>{date.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {attemptedContinue && !selectedDate && <FieldError>Choose a date.</FieldError>}
+
+      <Text style={styles.label}>Time</Text>
+      <View style={styles.timeList}>
+        {times.map((time) => {
+          const selected = time === selectedTime;
+          return (
+            <Pressable
+              key={time}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => { setSelectedTime(time); setAccepted(false); }}
+              style={[styles.timeButton, selected && styles.selectedButton]}>
+              <Text style={[styles.choiceText, selected && styles.selectedText]}>{time}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {attemptedContinue && !selectedTime && <FieldError>Choose a time.</FieldError>}
+
+      <Text style={styles.label}>Number of guests</Text>
+      <View style={styles.stepper}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Remove one guest"
+          accessibilityState={{ disabled: guestCount <= 1 }}
+          disabled={guestCount <= 1}
+          onPress={() => setGuestCount((count) => Math.max(1, count - 1))}
+          style={[styles.stepButton, guestCount <= 1 && styles.disabledStep]}>
+          <Text style={styles.stepText}>−</Text>
+        </Pressable>
+        <Text style={styles.guestCount}>{guestCount}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add one guest"
+          accessibilityState={{ disabled: guestCount >= 10 }}
+          disabled={guestCount >= 10}
+          onPress={() => setGuestCount((count) => Math.min(10, count + 1))}
+          style={[styles.stepButton, guestCount >= 10 && styles.disabledStep]}>
+          <Text style={styles.stepText}>+</Text>
+        </Pressable>
+      </View>
+
+      <Text style={styles.label}>Guest name</Text>
+      <TextInput
+        accessibilityLabel="Guest name"
+        value={name}
+        onChangeText={(value) => { setName(value); setAccepted(false); }}
+        onBlur={() => setNameTouched(true)}
+        placeholder="Your full name"
+        placeholderTextColor="#806B5C"
+        autoCapitalize="words"
+        style={styles.input}
+      />
+      {(nameTouched || attemptedContinue) && !validName && <FieldError>Enter the guest name.</FieldError>}
+
+      <Text style={styles.label}>Phone number</Text>
+      <TextInput
+        accessibilityLabel="Phone number"
+        value={phone}
+        onChangeText={(value) => { setPhone(value); setAccepted(false); }}
+        onBlur={() => setPhoneTouched(true)}
+        placeholder="+998 90 123 4567"
+        placeholderTextColor="#806B5C"
+        keyboardType="phone-pad"
+        style={styles.input}
+      />
+      {(phoneTouched || attemptedContinue) && !validPhone && <FieldError>Enter a phone number in +998 XX XXX XX XX format.</FieldError>}
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => { setAttemptedContinue(true); setAccepted(formIsValid); }}
+        style={({ pressed }) => [styles.continueButton, pressed && styles.pressed]}>
+        <Text style={styles.continueText}>Continue</Text>
+      </Pressable>
+      {accepted && (
+        <View accessibilityRole="summary" style={styles.confirmation}>
+          <Text style={styles.confirmationTitle}>Booking details confirmed</Text>
+          <Text style={styles.confirmationText}>Date: {dates.find((date) => date.value === selectedDate)?.label}</Text>
+          <Text style={styles.confirmationText}>Time: {selectedTime}</Text>
+          <Text style={styles.confirmationText}>Guests: {guestCount}</Text>
+          <Text style={styles.confirmationText}>Name: {name.trim()}</Text>
+          <Text style={styles.confirmationText}>Phone: {phone}</Text>
+        </View>
+      )}
+    </ScrollView>
+  );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor },
+  content: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 28, paddingBottom: 36 },
+  title: { color: '#38271E', fontSize: 30, fontWeight: '800' },
+  intro: { color: '#5D493B', fontSize: 17, lineHeight: 24, marginTop: 6, marginBottom: 18 },
+  label: { color: '#38271E', fontSize: 18, fontWeight: '700', marginTop: 16, marginBottom: 8 },
+  dateList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 2 },
+  dateButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#F3E5D5', borderWidth: 1, borderColor: '#E7D7C7' },
+  timeList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  timeButton: { minWidth: 74, minHeight: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10, borderRadius: 12, backgroundColor: '#F3E5D5', borderWidth: 1, borderColor: '#E7D7C7' },
+  choiceText: { color: '#38271E', fontSize: 16, fontWeight: '600' },
+  selectedButton: { backgroundColor: primaryColor, borderColor: primaryColor },
+  selectedText: { color: '#FFFFFF' },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 22, alignSelf: 'flex-start' },
+  stepButton: { width: 56, height: 56, borderRadius: 14, backgroundColor: primaryColor, justifyContent: 'center', alignItems: 'center' },
+  disabledStep: { backgroundColor: '#CDBEB2' },
+  stepText: { color: '#FFFFFF', fontSize: 30, fontWeight: '600', lineHeight: 34 },
+  guestCount: { minWidth: 24, color: '#38271E', textAlign: 'center', fontSize: 24, fontWeight: '700' },
+  input: { minHeight: 56, borderWidth: 1, borderColor: '#9B806D', borderRadius: 12, backgroundColor: '#FFFFFF', color: '#38271E', paddingHorizontal: 14, fontSize: 17 },
+  error: { color: '#9E2F20', fontSize: 14, lineHeight: 20, marginTop: 4 },
+  continueButton: { minHeight: 60, backgroundColor: primaryColor, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginTop: 24, paddingHorizontal: 20 },
+  continueText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+  pressed: { opacity: 0.82 },
+  confirmation: { backgroundColor: '#F3E5D5', borderRadius: 14, padding: 16, marginTop: 16, gap: 5 },
+  confirmationTitle: { color: '#24613C', fontSize: 18, fontWeight: '700', marginBottom: 4 },
+  confirmationText: { color: '#38271E', fontSize: 16, lineHeight: 22 },
+});
